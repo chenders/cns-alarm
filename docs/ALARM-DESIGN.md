@@ -1,6 +1,6 @@
 # Alarm design and research comparisons
 
-**Scope.** The [Rust source](../crates/cns-engine/src/lib.rs) defines Clear, Watch, Confirm and Klaxon tiers and separate assessment availability. The [implementation plan](IMPLEMENTATION.md) describes the unfinished output path. This document sets review criteria for future work. It introduces no clinical thresholds.
+**Scope.** The [Rust source](../crates/cns-engine/src/lib.rs) defines Clear, Watch, Confirm and Klaxon tiers and separate assessment availability. The current engine can retain rise and critical timers across brief unavailable intervals. The required interruption behavior below remains an [open implementation issue](KNOWN-ISSUES.md). The [implementation plan](IMPLEMENTATION.md) describes the unfinished output path. This document sets review criteria for future work. It introduces no clinical thresholds.
 
 ## Device precedents
 
@@ -28,7 +28,7 @@ Only validated oxygen saturation or validated respiratory rate can confirm or cl
 
 ## Evaluation plan
 
-Use a fixed-threshold comparator, the unmodified engine and one change at a time on the same labeled recordings. Split development and evaluation by participant. Construct personal baselines only from earlier observations. Freeze models, event definitions, matching windows and thresholds before final scoring.
+Use a fixed-threshold comparator, the unmodified engine and one change at a time on the same labeled recordings. Split development and evaluation by participant. Construct personal baselines only from earlier observations. Treat an omitted or late warning as a separate outcome even if the intervention occurs before the alarm. Freeze models, event definitions, matching windows and thresholds before final scoring.
 
 Report event sensitivity, missed and late events, false alarms per monitored hour, unknown time, equipment faults and time from first warning to independently adjudicated intervention. Report events with no warning and those without an intervention timestamp separately. Compare lead time at matched false-alarm burden and check whether missed events increased. Stratify by setting, sleep apnea, oxygen use, signal quality and placement. Preserve negative results.
 

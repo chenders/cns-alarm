@@ -12,7 +12,7 @@ Use a compatible optical simulator for probe-level tests and synthetic bytes for
 
 ### Q2. Characterize delay
 
-Use a timestamped optical stimulus and a common monotonic timebase. Bound trigger and synchronization uncertainty, including the simulator's own delay. Record the following marks per trial.
+For SpO₂, use a timestamped optical stimulus. For respiratory rate, use a compatible breathing simulator and a synchronized independent reference for the measured quantity. A digital input injected downstream qualifies only the segment it exercises. Use a common monotonic timebase. Bound trigger and synchronization uncertainty, including the simulator's own delay. Record the following marks per trial.
 
 | Mark | Observable event |
 |---|---|
@@ -24,13 +24,15 @@ Use a timestamped optical stimulus and a common monotonic timebase. Bound trigge
 
 Report t2 − t0 for measurement delay, t2 − t1 for host handling, t3 − t2 for decision and sustain, t4 − t3 for actuation, and t4 − t0 directly for full-path trials. Keep missing marks explicit. If the module hides its estimator, t1 − t0 combines internal averaging, artifact suppression, processing, buffering and UART or BLE delivery. Do not invent separate estimates.
 
-Repeat steps and ramps in both directions at different pulse rates and phases of the reporting cycle. Measure startup, steady-state tracking and reacquisition separately. Repeat under expected host load, motion and reduced perfusion. Report counts, median, p95, observed maximum and uncertainty per condition, plus every invalid response, timeout and missed event. Report denominators even if no usable response arrives. Compare worst observed timing including uncertainty to the agreed budget. No successful-only distribution can excuse a failed loss criterion.
+Repeat steps and ramps in both directions at different pulse rates and phases of the reporting cycle. Measure startup, steady-state tracking and reacquisition separately. Repeat under expected host load, motion and reduced perfusion. Report counts, median, p95, observed maximum and uncertainty per condition, plus every invalid response, timeout and missed event. Report denominators even if no usable response arrives. Compare worst observed timing including uncertainty to the agreed budget. A finite test maximum is not a guaranteed bound. Demonstrate how the adapter detects excessive age at runtime, including any undocumented device hold. If it cannot bound age, the reading remains unknown. No successful-only distribution can excuse a failed loss criterion.
 
 Use [Xpod's example ramp](https://www.nonin.com/wp-content/uploads/2018/09/Xpod-Operators-Manual.pdf) as one reproducibility check. [PM100N section 4.7.1](https://media.praxisdienst.com/praxident-prod-public-files/media/3f/35/62/1740922810/134457-nellcor-bedside-spo2-pm100n-covidien-operator-manual-pdf.pdf?ts=1752863766) lists 2–4 seconds fast and 5–7 seconds normal. These response definitions are device-specific. A replay bypassing the probe cannot pass Q2.
 
 ### Q3. Signal loss and recovery
 
 Inject finger removal, unplugged cable, low signal, motion, stuck samples with advancing counters, dropped frames, radio loss where applicable, queued old values and adapter restart. Include stable valid plateaus as a control. Matching numbers alone do not prove a freeze. Measure fault indication and recovery separately. Verify no invalid value clears a warning or bridges a sustain window. Record any indistinguishable faults as limitations.
+
+Exercise ordinary escalation, critical escalation and clearance separately with fixed timestamps. Interrupt a nearly complete sustain window with explicit loss, then resume inside the configured maximum gap. A fresh sample must start a new window even when the elapsed time since the first sample would otherwise qualify. Repeat with a longer gap and a source restart. Verify the existing alarm survives loss. Track the [current engine gap](KNOWN-ISSUES.md) until a regression test passes.
 
 ### Q4. Wear and measurement validity
 

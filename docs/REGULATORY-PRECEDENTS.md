@@ -27,7 +27,7 @@ The order's special controls motivate the following project work. This table is 
 
 | FDA control | Project evidence still needed |
 |---|---|
-| 1. Clinical performance | Independent event reference, representative populations, relevant subgroups and settings, performance and limitations. Include the [alarm comparisons](ALARM-DESIGN.md). |
+| 1. Clinical performance | Independent event reference, representative populations, relevant subgroups and settings, simulated use and limitations. For machine learning, separate clinical validation data from training data. Include the [alarm comparisons](ALARM-DESIGN.md). |
 | 2. Software and hazards | Traceable input-quality rules, threshold rationale, hazards, verification and validation of every safety-relevant path. |
 | 3. Bench performance | Matched sensor accuracy and integration testing under anticipated conditions. See [Q1–Q4](SENSOR-QUALIFICATION.md). |
 | 4. Usability | Demonstrate placement, recognition of faults and an actionable response. Include sleeping users, bystanders and lack of connectivity where relevant. |
@@ -36,6 +36,6 @@ The order's special controls motivate the following project work. This table is 
 
 ## How far OEM evidence carries
 
-[FDA pulse oximeter guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/pulse-oximeters-premarket-notification-submissions-510ks-guidance-industry-and-food-and-drug) treats the sensor, cable and monitor as a system. It describes circumstances in which evidence from a legally marketed OEM system for the same intended use can support accuracy, with host integration verification. Availability of a serial module, prior clearance of another device or a similar probe does not establish those conditions.
+[FDA pulse oximeter guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/pulse-oximeters-premarket-notification-submissions-510ks-guidance-industry-and-food-and-drug) treats the sensor, cable and monitor as a system. It describes circumstances in which evidence from a legally marketed OEM system for the same intended use can support accuracy, with the clearance numbers for each matched combination and tests showing that transmission to the host preserves SpO₂ and pulse values. Availability of a serial module, prior clearance of another device or a similar probe does not establish those conditions.
 
 [APSF's recommendations](https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/) concern postoperative monitoring and distinguish oxygenation from ventilation. They provide clinical context for supplemental oxygen and responder availability. They do not establish safe alarm limits for unsupervised use. Review the intended claims and study oversight before clinical evaluation.

@@ -4,7 +4,7 @@ These are **project requirements** for a proposed offline prototype. They are op
 
 | ID | Required behavior | Verification |
 |---|---|---|
-| HW-01 | Identify module, probe size and part number, cable, firmware, host build and settings. Document supply and logic levels, current limits, interface, checksum and invalid encodings. Block unknown combinations. | Q1 |
+| HW-01 | Identify module, probe size and part number, cable, firmware, host build and settings. Document supply and logic levels, current limits, interface, integrity checks or their absence, and invalid encodings. Block unknown combinations. | Q1 |
 | HW-02 | Receive continuous SpO₂ and pulse locally without an app or network. Establish contact, tracking and low-signal status. Distinguish unusable data from valid extremes. Mark ambiguous causes unknown. | Q1, Q3 |
 | HW-03 | Bound measurement age and response delay per primary signal under expected load. Include internal averaging, artifact handling, delivery and validation. | Q2 |
 | HW-04 | Detect stalled or repeated transport, loss, restart and backlog. Reconnect automatically where supported. Otherwise indicate loss locally and document recovery. Require fresh measurements after every interruption. | Q2, Q3 |
