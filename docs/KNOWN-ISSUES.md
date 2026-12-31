@@ -19,6 +19,13 @@ verification command exist.
 
 ## Sensor uncertainty
 
+- [ ] No primary sensor path has a reviewed delay budget and matching
+      [end-to-end measurement delay](IMPLEMENTATION.md#end-to-end-measurement-delay)
+      bench record. Attach the exact hardware and firmware configuration,
+      traces, reproducible analysis and pass/fail result for each signal and
+      transport before accepting it. The sample-to-alarm test below covers
+      only the downstream path.
+
 - [ ] Wellue/PC-60F exact-model semantics, packet cadence, contact quality,
       perfusion behavior, battery behavior, and loss/replay behavior need live
       captures from the exact selected hardware.
