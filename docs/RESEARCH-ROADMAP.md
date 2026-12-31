@@ -28,7 +28,7 @@ Compare OEM output against an offline estimator using the same captured optical 
 
 ### 3. Prototype the minimum custom signal chain
 
-Evaluate a matched transmissive soft finger probe, an analog front end and a microcontroller. The [TI AFE4490](https://www.ti.com/product/AFE4490) provides programmable LED timing, a receiver, conversion and fault diagnostics. It does not supply a validated SpO₂ algorithm. Compare its evaluation hardware before committing to a PCB.
+Evaluate a matched transmissive soft finger probe, an analog front end and a microcontroller. Use the [AFE4400 vs AFE4490 comparison and paired test plan](AFE4400-VS-AFE4490.md) to assess shared gain, weak signals, measurement delay and total cost before committing to a PCB. Neither front end supplies a validated SpO₂ algorithm.
 
 Document probe wavelengths and tolerances, cable pinout, detector range, ambient-light subtraction, gain changes, sample synchronization, power and optical drive limits. Seek biomedical optics and electrical safety review before wear testing. **Deliverable:** schematic, bill of materials, firmware revision and bench traces under the same stimuli as the OEM module.
 
