@@ -65,6 +65,13 @@ acceptance run on the actual field device.
 7. **Uncertainty is visible.** Every blocker names the evidence that is absent or
    invalid. Unknown is never rendered or scored as clear.
 
+## Hardware design review
+
+The [reference architecture](docs/REFERENCE-ARCHITECTURE.md) links the clinical
+and device precedents, candidate costs, hardware requirements, qualification
+protocol and alarm hypotheses. These are proposals for evaluation. The current
+runtime target and hardware validation status remain unchanged.
+
 ## Planned hardware input set
 
 - **Continuous oximeter:** Wellue/PC-60F-family input is the leading SpO₂/pulse
