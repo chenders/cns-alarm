@@ -32,7 +32,7 @@ Use [Xpod's example ramp](https://www.nonin.com/wp-content/uploads/2018/09/Xpod-
 
 Inject finger removal, unplugged cable, low signal, motion, stuck samples with advancing counters, dropped frames, radio loss where applicable, queued old values and adapter restart. Include stable valid plateaus as a control. Matching numbers alone do not prove a freeze. Measure fault indication and recovery separately. Verify no invalid value clears a warning or bridges a sustain window. Record any indistinguishable faults as limitations.
 
-Exercise ordinary escalation, critical escalation and clearance separately with fixed timestamps. Interrupt a nearly complete sustain window with explicit loss, then resume inside the configured maximum gap. A fresh sample must start a new window even when the elapsed time since the first sample would otherwise qualify. Repeat with a longer gap and a source restart. Verify the existing alarm survives loss. Track the [current engine gap](KNOWN-ISSUES.md) until a regression test passes.
+Exercise ordinary escalation, critical escalation and clearance separately with fixed timestamps. Interrupt a nearly complete sustain window with explicit loss, then resume inside the configured maximum gap. A fresh sample must start a new window even when the elapsed time since the first sample would otherwise qualify. Repeat with a longer gap and a source restart. Verify the existing alarm survives loss. Run `cargo test -p cns-engine --locked interrupted` for explicit interruption cases. Verify [adapter loss reporting](KNOWN-ISSUES.md) separately on hardware.
 
 ### Q4. Wear and measurement validity
 

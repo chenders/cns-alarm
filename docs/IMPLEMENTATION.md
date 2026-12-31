@@ -36,6 +36,12 @@ Unknown holds an existing alert and prevents clearing. It must not escalate by
 itself, but the watchdog/alarm-integrity path must separately report that the
 system cannot assess.
 
+An insufficient, degraded or paused assessment cancels pending escalation
+and recovery timers immediately while retaining the current tier. The maximum
+gap applies only between qualifying ticks. Corroborating data alone can
+support Watch but cannot sustain Confirm, Klaxon, critical escalation or
+clearance. Adapters must expose loss and discard pre-restart evidence.
+
 ## End-to-end measurement delay
 
 This is an acceptance requirement for future hardware adapters. The replay

@@ -25,12 +25,12 @@ verification command exist.
       traces, reproducible analysis and pass/fail result for each signal and
       transport before accepting it. The outstanding sample-to-alarm test
       below covers only the downstream path.
-- [ ] In [Engine::ingest](../crates/cns-engine/src/lib.rs), an insufficient,
-      paused or degraded assessment resets clearance but retains escalation
-      timers. A short interruption within `sustain_max_gap_micros` can count
-      toward ordinary or critical escalation. Verify with fixed timestamps
-      that an explicit loss breaks both candidates even inside that gap,
-      without clearing an already raised alert.
+- [x] Explicit unavailable assessments now break pending escalation and
+      recovery without lowering the tier. Verify the [engine](../crates/cns-engine/src/lib.rs)
+      with `cargo test -p cns-engine --locked interrupted`.
+- [ ] Prove adapters surface disconnects and restarts even inside the gap
+      tolerance. The engine cannot infer an unreported loss from elapsed time
+      alone or distinguish buffered pre-restart samples without provenance.
 
 - [ ] Wellue/PC-60F exact-model semantics, packet cadence, contact quality,
       perfusion behavior, battery behavior, and loss/replay behavior need live

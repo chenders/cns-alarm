@@ -312,16 +312,18 @@ impl Engine {
                         && fidelity(item.kind, item.source) >= 0.8
                 });
                 self.advance_ladder(*score, primary_informed, now);
-                self.advance_critical(critical, primary_informed, now);
+                self.advance_critical(critical, now);
                 self.advance_clear(*score, primary_informed, now);
             }
             RiskAssessment::InsufficientData
             | RiskAssessment::MonitoringDegraded
             | RiskAssessment::MonitoringPaused => {
                 self.can_assess = false;
+                // The gap tolerance only applies between qualifying ticks.
+                // Explicit loss cancels pending transitions, never the tier.
+                self.reset_rise();
+                self.reset_critical();
                 self.reset_clear();
-                // Deliberately hold rise clocks. Their last qualifying timestamp
-                // invalidates the candidate after sustain_max_gap_micros.
             }
         }
         self.tier
@@ -360,13 +362,8 @@ impl Engine {
             self.reset_rise();
             return;
         };
-        if target > Tier::Watch && !primary {
-            return;
-        }
-        if score < self.entry_threshold(target) {
-            if primary {
-                self.reset_rise();
-            }
+        if (target > Tier::Watch && !primary) || score < self.entry_threshold(target) {
+            self.reset_rise();
             return;
         }
         let gap = self
@@ -385,15 +382,9 @@ impl Engine {
         }
     }
 
-    fn advance_critical(&mut self, critical: bool, primary: bool, now: i64) {
-        if self.tier == Tier::Klaxon {
+    fn advance_critical(&mut self, critical: bool, now: i64) {
+        if self.tier == Tier::Klaxon || !critical {
             self.reset_critical();
-            return;
-        }
-        if !critical {
-            if primary {
-                self.reset_critical();
-            }
             return;
         }
         let gap = self
@@ -755,6 +746,118 @@ mod tests {
                 artifact: false,
             })
             .collect()
+    }
+
+    fn assessed(kind: SignalKind, score: f64) -> RiskAssessment {
+        RiskAssessment::Assessed {
+            score,
+            contributions: vec![SignalAssessment {
+                kind,
+                source: if kind == SignalKind::Spo2 {
+                    Source::Wellue
+                } else {
+                    Source::PolarH10
+                },
+                severity: score,
+                confidence: 1.0,
+            }],
+        }
+    }
+
+    fn interruptions() -> [RiskAssessment; 4] {
+        [
+            RiskAssessment::InsufficientData,
+            RiskAssessment::MonitoringDegraded,
+            RiskAssessment::MonitoringPaused,
+            assessed(SignalKind::HeartRate, 0.1),
+        ]
+    }
+
+    #[test]
+    fn interrupted_primary_with_live_pulse_restarts_fast_path() {
+        let mut engine = Engine::new(Thresholds::default(), false);
+        for second in [60, 64, 68, 71, 72, 76, 80, 84] {
+            let now = second * 1_000_000;
+            let samples = if second == 71 {
+                series(72.0, SignalKind::HeartRate, Source::PolarH10, now)
+            } else {
+                series(79.0, SignalKind::Spo2, Source::Wellue, now)
+            };
+            let (risk, tier) = engine.process(&samples, Baselines::default(), now);
+            assert!(matches!(risk, RiskAssessment::Assessed { .. }));
+            assert_eq!(
+                tier,
+                if second == 84 {
+                    Tier::Klaxon
+                } else {
+                    Tier::Clear
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn gap_beyond_tolerance_restarts_fast_path_without_a_loss_tick() {
+        let mut engine = Engine::new(Thresholds::default(), true);
+        let critical = assessed(SignalKind::Spo2, 1.0);
+        for second in [0, 4, 8, 14, 18, 22] {
+            assert_eq!(engine.ingest(&critical, second * 1_000_000), Tier::Clear);
+        }
+        assert_eq!(engine.ingest(&critical, 26_000_000), Tier::Klaxon);
+    }
+
+    #[test]
+    fn interrupted_rise_requires_a_full_new_window() {
+        let concern = assessed(SignalKind::Spo2, 0.7);
+        for interruption in interruptions() {
+            for (start, target) in [(Tier::Clear, Tier::Watch), (Tier::Watch, Tier::Confirm)] {
+                let mut engine = Engine::new(Thresholds::default(), true);
+                engine.tier = start;
+                // Five seconds between valid ticks is normally allowed. Explicit
+                // loss inside that interval must break the 60-second candidate.
+                for second in (0..60).step_by(5) {
+                    assert_eq!(engine.ingest(&concern, second * 1_000_000), start);
+                }
+                assert_eq!(engine.ingest(&interruption, 59_000_000), start);
+                for second in (60..120).step_by(5) {
+                    assert_eq!(engine.ingest(&concern, second * 1_000_000), start);
+                }
+                assert_eq!(engine.ingest(&concern, 120_000_000), target);
+            }
+        }
+    }
+
+    #[test]
+    fn interrupted_critical_path_holds_tier_and_restarts_sustain() {
+        let critical = assessed(SignalKind::Spo2, 1.0);
+        for interruption in interruptions() {
+            let mut engine = Engine::new(Thresholds::default(), true);
+            engine.tier = Tier::Confirm;
+            for second in [0, 4, 8] {
+                assert_eq!(engine.ingest(&critical, second * 1_000_000), Tier::Confirm);
+            }
+            assert_eq!(engine.ingest(&interruption, 11_000_000), Tier::Confirm);
+            for second in [12, 16, 20] {
+                assert_eq!(engine.ingest(&critical, second * 1_000_000), Tier::Confirm);
+            }
+            assert_eq!(engine.ingest(&critical, 24_000_000), Tier::Klaxon);
+            assert_eq!(engine.ingest(&interruption, 25_000_000), Tier::Klaxon);
+        }
+    }
+
+    #[test]
+    fn interrupted_recovery_cannot_clear_an_active_alarm() {
+        let healthy = assessed(SignalKind::Spo2, 0.0);
+        let mut engine = Engine::new(Thresholds::default(), true);
+        engine.tier = Tier::Klaxon;
+        for second in (0..120).step_by(5) {
+            assert_eq!(engine.ingest(&healthy, second * 1_000_000), Tier::Klaxon);
+        }
+        assert_eq!(
+            engine.ingest(&RiskAssessment::InsufficientData, 119_000_000),
+            Tier::Klaxon
+        );
+        assert_eq!(engine.ingest(&healthy, 120_000_000), Tier::Klaxon);
     }
 
     #[test]
