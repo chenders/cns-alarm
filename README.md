@@ -72,6 +72,10 @@ and device precedents, candidate costs, hardware requirements, qualification
 protocol and alarm hypotheses. These are proposals for evaluation. The current
 runtime target and hardware validation status remain unchanged.
 
+The [custom pulse oximetry research roadmap](docs/RESEARCH-ROADMAP.md) describes
+when to build our own sensor, how to compare it with wired modules, and which
+research partners to approach. This work can proceed independently of the alarm.
+
 ## Planned hardware input set
 
 - **Continuous oximeter:** Wellue/PC-60F-family input is the leading SpO₂/pulse

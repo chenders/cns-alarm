@@ -31,6 +31,7 @@ The [implementation plan](IMPLEMENTATION.md) still targets Linux on a Pi Zero 2 
 
 ## Research decisions
 
+- The [custom pulse oximetry roadmap](RESEARCH-ROADMAP.md) defines the experiments and decision to develop optical hardware.
 - [Hardware requirements](HARDWARE-REQUIREMENTS.md) define what must survive cost reduction.
 - [OEM comparison](OEM-COMPARISON.md) records supplier claims and missing evidence.
 - [Sensor qualification](SENSOR-QUALIFICATION.md) specifies reproducible tests, including measurement delay.
