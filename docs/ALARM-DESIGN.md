@@ -1,6 +1,6 @@
 # Alarm design and research comparisons
 
-**Scope.** The [Rust source](../crates/cns-engine/src/lib.rs) defines Clear, Watch, Confirm and Klaxon tiers and separate assessment availability. The current engine can retain rise and critical timers across brief unavailable intervals. The required interruption behavior below remains an [open implementation issue](KNOWN-ISSUES.md). The [implementation plan](IMPLEMENTATION.md) describes the unfinished output path. This document sets review criteria for future work. It introduces no clinical thresholds.
+**Scope.** The [Rust source](../crates/cns-engine/src/lib.rs) defines Clear, Watch, Confirm and Klaxon tiers and separate assessment availability. The engine resets pending transitions on explicit loss. [Adapter loss reporting](KNOWN-ISSUES.md) still needs verification. The [implementation plan](IMPLEMENTATION.md) describes the unfinished output path. This document sets review criteria for future work. It introduces no clinical thresholds.
 
 ## Device precedents
 
