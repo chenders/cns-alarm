@@ -19,6 +19,19 @@ verification command exist.
 
 ## Sensor uncertainty
 
+- [ ] No primary sensor path has a reviewed delay budget and matching
+      [end-to-end measurement delay](IMPLEMENTATION.md#end-to-end-measurement-delay)
+      bench record. Attach the exact hardware and firmware configuration,
+      traces, reproducible analysis and pass/fail result for each signal and
+      transport before accepting it. The outstanding sample-to-alarm test
+      below covers only the downstream path.
+- [ ] In [Engine::ingest](../crates/cns-engine/src/lib.rs), an insufficient,
+      paused or degraded assessment resets clearance but retains escalation
+      timers. A short interruption within `sustain_max_gap_micros` can count
+      toward ordinary or critical escalation. Verify with fixed timestamps
+      that an explicit loss breaks both candidates even inside that gap,
+      without clearing an already raised alert.
+
 - [ ] Wellue/PC-60F exact-model semantics, packet cadence, contact quality,
       perfusion behavior, battery behavior, and loss/replay behavior need live
       captures from the exact selected hardware.

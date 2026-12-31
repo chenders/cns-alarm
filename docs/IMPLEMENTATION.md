@@ -36,6 +36,50 @@ Unknown holds an existing alert and prevents clearing. It must not escalate by
 itself, but the watchdog/alarm-integrity path must separately report that the
 system cannot assess.
 
+## End-to-end measurement delay
+
+This is an acceptance requirement for future hardware adapters. The replay
+harness does not enforce a sensor delay budget.
+
+Before a primary signal can confirm or clear risk, its hardware acceptance
+record must characterize the delay from a known change at the sensor to the
+first validated sample reflecting that change at the detector input. Qualify
+each signal separately for the exact device, probe, firmware, averaging and
+artifact settings, transport, and host build. Repeat after changes to this path.
+
+### Bench procedure
+
+1. Use a compatible simulator with a timestamped stimulus (for SpO₂, an optical
+   simulator driving the probe). Define the reference crossing, corresponding
+   sample criterion, timeout, trial count, and acceptable delay and loss limits
+   before testing. Record the reviewed configuration and its rationale.
+2. On a shared monotonic timebase, mark the stimulus crossing, complete frame
+   receipt, and detector input availability. Record synchronization uncertainty
+   if clocks differ. Measure both stimulus-to-input and receipt-to-input delay.
+   Include internal averaging, artifact suppression, device processing, BLE
+   notification or wired UART delivery, buffering, decoding, and validation.
+   If internal stages are opaque, report their combined effect and identify
+   which components cannot be separated.
+3. Repeat falling and rising steps and ramps at different points in the
+   reporting cycle. Cover clean signals, motion artifact, low perfusion,
+   host load, and recovery after probe removal or link interruption. Distinguish
+   expected invalidation from failure to respond to a valid stimulus. Check for
+   buffered pre-interruption values after recovery.
+4. Preserve the fixture settings, timestamped traces, analysis command and
+   exit code. Per condition and direction, report trial counts, median, p95,
+   observed maximum, uncertainty, and all missing, rejected or late responses.
+   Keep timeouts visible even when no trial produces a usable sample.
+
+Packet cadence, advancing counters, and recent receipt alone cannot establish
+measurement freshness. A replay starting after acquisition cannot qualify the
+sensor. If the delay is uncharacterized, exceeds the reviewed budget, or the
+age of a reading cannot be bounded, treat that evidence as unknown. It cannot
+clear an alert or count toward a sustain window. Record the unresolved cause
+in [known issues](KNOWN-ISSUES.md).
+
+Measure detector sustain time and physical alarm actuation separately. For a
+full-path test also time the stimulus directly to observed alarm output.
+
 ## Input order of work
 
 ### 1. Replayable normalized input
