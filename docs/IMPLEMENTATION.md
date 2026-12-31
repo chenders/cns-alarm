@@ -38,6 +38,9 @@ system cannot assess.
 
 ## End-to-end measurement delay
 
+This is an acceptance requirement for future hardware adapters. The replay
+harness does not enforce a sensor delay budget.
+
 Before a primary signal can confirm or clear risk, its hardware acceptance
 record must characterize the delay from a known change at the sensor to the
 first validated sample reflecting that change at the detector input. Qualify
